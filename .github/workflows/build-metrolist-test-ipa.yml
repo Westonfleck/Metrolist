@@ -10,7 +10,7 @@ permissions:
 jobs:
   package:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 95
     env:
       ORG_GRADLE_PROJECT_org.gradle.workers.max: '2'
     steps:
@@ -20,17 +20,23 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Install Temurin 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Prepare Gradle
+        uses: ./.github/actions/prepare-ci-gradle
         with:
-          distribution: temurin
-          java-version: '25'
-          check-latest: true
+          cache-scope: ios-test-ipa
+          persist-configuration-cache: 'false'
 
-      - name: Build unsigned IPA
+      - name: Compile the iOS framework
+        timeout-minutes: 75
+        env:
+          CONFIGURATION: Release
         run: |
           xcodebuild -version
-          ./scripts/build_ios.sh --ipa
+          ./gradlew :shared:linkReleaseFrameworkIosArm64 --no-configuration-cache --console=plain
+
+      - name: Build unsigned IPA
+        timeout-minutes: 18
+        run: ./scripts/build_ios.sh --ipa
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
