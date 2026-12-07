@@ -123,8 +123,8 @@ internal class IosPitchAudioUnit private constructor(
         framesOut: CPointer<CMItemCountVar>,
         flagsOut: CPointer<MTAudioProcessingTapFlagsVar>,
     ): Int {
-        if (frames !in 1..maxFrames || buffers.pointed.mNumberBuffers.toInt() != bufferCount) return -50
-        if (pitchRatio == 1f) {
+        // Pass the source through if the pitch unit is inactive or cannot handle this slice.
+        if (pitchRatio == 1f || frames !in 1..maxFrames || buffers.pointed.mNumberBuffers.toInt() != bufferCount) {
             needsReset = true
             return readSource(frames, buffers, framesOut, flagsOut)
         }
