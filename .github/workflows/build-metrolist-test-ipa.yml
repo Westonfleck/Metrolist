@@ -28,6 +28,9 @@ jobs:
           cache-scope: ios-test-ipa
           persist-configuration-cache: 'false'
 
+      - name: Enable Kotlin release caching
+        run: printf '\n%s\n' 'kotlin.internal.native.enableReleaseBinaryCache=true' >> gradle.properties
+
       - name: Compile the iOS framework
         timeout-minutes: 75
         env:
