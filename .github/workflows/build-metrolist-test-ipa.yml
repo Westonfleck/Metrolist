@@ -10,11 +10,7 @@ permissions:
 jobs:
   package:
     runs-on: macos-26-intel
-    timeout-minutes: 100
-    env:
-      GRADLE_OPTS: >-
-        -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1536m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-        -Dorg.gradle.workers.max=1 -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false
+    timeout-minutes: 90
     steps:
       - name: Check out Metrolist
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -28,8 +24,15 @@ jobs:
           cache-scope: ios-test-ipa
           persist-configuration-cache: 'false'
 
-      - name: Enable Kotlin release caching
-        run: printf '\n%s\n' 'kotlin.internal.native.enableReleaseBinaryCache=true' >> gradle.properties
+      - name: Configure the test build
+        run: |
+          printf '\n%s\n' \
+            'org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8' \
+            'org.gradle.workers.max=1' \
+            'org.gradle.parallel=false' \
+            'org.gradle.daemon=false' \
+            'org.gradle.configuration-cache=false' \
+            'metrolist.debug=false' >> gradle.properties
 
       - name: Resolve Xcode packages
         timeout-minutes: 15
@@ -37,9 +40,9 @@ jobs:
           xcodebuild -version
           xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
 
-      - name: Build unsigned IPA
-        timeout-minutes: 75
-        run: ./scripts/build_ios.sh --ipa
+      - name: Build unsigned debug IPA
+        timeout-minutes: 60
+        run: ./scripts/build_ios.sh --debug-ipa
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

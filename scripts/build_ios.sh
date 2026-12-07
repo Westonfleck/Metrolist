@@ -13,6 +13,7 @@ bundle_id="com.metrolist.MetrolistApp"
 
 mode="sim"
 configuration="Debug"
+archive_command=(xcodebuild archive)
 run_after_build=false
 
 while [[ $# -gt 0 ]]; do
@@ -20,6 +21,12 @@ while [[ $# -gt 0 ]]; do
     --ipa|--release)
       mode="ipa"
       configuration="Release"
+      shift
+      ;;
+    --debug-ipa)
+      mode="ipa"
+      configuration="Debug"
+      archive_command+=(-jobs 2)
       shift
       ;;
     --device)
@@ -44,7 +51,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     *)
       echo "Unknown option: $1"
-      echo "Usage: $0 [--sim|--ipa|--device] [--run] [--clean]"
+      echo "Usage: $0 [--sim|--ipa|--debug-ipa|--device] [--run] [--clean]"
       exit 1
       ;;
   esac
@@ -69,7 +76,7 @@ if [[ "$mode" == "ipa" ]]; then
   archive_path="$build_dir/Metrolist.xcarchive"
   rm -rf "$archive_path"
   
-  xcodebuild archive \
+  "${archive_command[@]}" \
     -project "$project_path" \
     -scheme "$scheme" \
     -configuration "$configuration" \
