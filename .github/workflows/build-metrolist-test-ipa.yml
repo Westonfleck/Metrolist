@@ -1,0 +1,41 @@
+name: Build Metrolist test IPA
+
+on:
+  push:
+    branches: [test/ios-ipa]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      ORG_GRADLE_PROJECT_org.gradle.workers.max: '2'
+    steps:
+      - name: Check out Metrolist
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Temurin 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: true
+
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild -version
+          ./scripts/build_ios.sh --ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Metrolist-test-IPA
+          path: dist/Metrolist.ipa
+          if-no-files-found: error
+          retention-days: 4
